@@ -1,0 +1,116 @@
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+CREATE TABLE web_user (
+    user_id SERIAL PRIMARY KEY,
+
+    name VARCHAR(150) NOT NULL,
+
+    mobile VARCHAR(15) NOT NULL UNIQUE,
+
+    email VARCHAR(255) NOT NULL UNIQUE,
+
+    password TEXT NOT NULL,
+
+    is_verified BOOLEAN DEFAULT FALSE,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS categories
+(
+    category_id uuid NOT NULL DEFAULT uuid_generate_v4(),
+    category_name character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    category_slug character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    category_image text COLLATE pg_catalog."default" NOT NULL,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT categories_pkey PRIMARY KEY (category_id),
+    CONSTRAINT categories_category_slug_key UNIQUE (category_slug)
+)
+
+
+CREATE TABLE products (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+    p_title VARCHAR(255) NOT NULL,
+
+    p_slug VARCHAR(255) NOT NULL,
+
+    p_short_description TEXT,
+
+    p_full_description TEXT,
+
+	p_discount INT DEFAULT NULL,
+
+	p_advance_payment INT DEFAULT NULL,
+
+
+    p_type VARCHAR(20)
+    CHECK (p_type IN ('single', 'combo')),
+
+    is_top_selling BOOLEAN DEFAULT FALSE,
+
+    p_quantity INT DEFAULT 0,
+
+    p_sale_price NUMERIC(10,2) NOT NULL,
+
+    p_customer_price NUMERIC(10,2) NOT NULL,
+
+    p_material VARCHAR(255),
+
+    p_finishing VARCHAR(255),
+
+    p_occasion VARCHAR(255),
+
+    p_include_items VARCHAR(255),
+
+    category_id UUID,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_category
+    FOREIGN KEY (category_id)
+    REFERENCES categories(category_id)
+    ON DELETE SET NULL
+);
+
+
+CREATE TABLE product_images (
+
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+    product_id UUID NOT NULL,
+
+    -- Single Main Image
+    index_image TEXT NOT NULL,
+
+    -- Multiple Gallery Images
+    gallery_images TEXT[],
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_product
+    FOREIGN KEY (product_id)
+    REFERENCES products(id)
+    ON DELETE CASCADE
+);
+
+CREATE TABLE contact_messages (
+    id SERIAL PRIMARY KEY,
+
+    name VARCHAR(150) NOT NULL,
+
+    phone VARCHAR(20) NOT NULL,
+
+    message TEXT NOT NULL,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
