@@ -240,18 +240,26 @@ export const viewProducts = async (req, res) => {
     try {
 
         const result = await pool.query(`
-            SELECT 
-                p.*,
+            SELECT
+    p.*,
 
-                pi.index_image,
-                pi.gallery_images
+    c.category_id,
+    c.category_name,
+    c.category_slug,
+    c.category_image,
 
-            FROM products p
+    pi.index_image,
+    pi.gallery_images
 
-            LEFT JOIN product_images pi
-            ON p.id = pi.product_id
+FROM products p
 
-            ORDER BY p.created_at DESC
+LEFT JOIN categories c
+    ON p.category_id = c.category_id
+
+LEFT JOIN product_images pi
+    ON p.id = pi.product_id
+
+ORDER BY p.created_at DESC;
         `);
 
         return res.status(200).json({

@@ -1,7 +1,9 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
+
+-- website tables
 CREATE TABLE web_user (
-    user_id SERIAL PRIMARY KEY,
+    user_id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
 
     name VARCHAR(150) NOT NULL,
 
@@ -18,6 +20,40 @@ CREATE TABLE web_user (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE cart (
+    cart_id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+    user_id UUID NOT NULL,
+
+    product_id UUID NOT NULL,
+
+    quantity INTEGER NOT NULL DEFAULT 1,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_cart_user
+        FOREIGN KEY (user_id)
+        REFERENCES web_user(user_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_cart_product
+        FOREIGN KEY (product_id)
+        REFERENCES products(id)
+        ON DELETE CASCADE
+);
+
+
+
+
+
+
+
+
+
+
+-- admin tables
 CREATE TABLE IF NOT EXISTS categories
 (
     category_id uuid NOT NULL DEFAULT uuid_generate_v4(),
@@ -29,7 +65,6 @@ CREATE TABLE IF NOT EXISTS categories
     CONSTRAINT categories_pkey PRIMARY KEY (category_id),
     CONSTRAINT categories_category_slug_key UNIQUE (category_slug)
 )
-
 
 CREATE TABLE products (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -78,7 +113,6 @@ CREATE TABLE products (
     ON DELETE SET NULL
 );
 
-
 CREATE TABLE product_images (
 
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -114,3 +148,76 @@ CREATE TABLE contact_messages (
 );
 
 
+
+
+
+-- payment tables
+
+CREATE TABLE orders (
+    order_id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+    user_id UUID NOT NULL,
+
+    amount NUMERIC(10,2) NOT NULL,
+
+    payment_type VARCHAR(20),
+
+    transaction_id VARCHAR(255),
+
+    payment_status VARCHAR(30) DEFAULT 'PENDING',
+
+    order_status VARCHAR(30) DEFAULT 'PENDING',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_order_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+);
+
+
+CREATE TABLE order_items (
+    order_item_id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+    order_id UUID NOT NULL,
+
+    product_id UUID NOT NULL,
+
+    quantity INT NOT NULL DEFAULT 1,
+
+    price NUMERIC(10,2) NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_order
+        FOREIGN KEY (order_id)
+        REFERENCES orders(order_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_product
+        FOREIGN KEY (product_id)
+        REFERENCES products(id)
+);
+
+CREATE TABLE wishlist (
+    wishlist_id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+
+    user_id UUID NOT NULL,
+
+    product_id UUID NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_wishlist_user
+        FOREIGN KEY (user_id)
+        REFERENCES web_user(user_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_wishlist_product
+        FOREIGN KEY (product_id)
+        REFERENCES products(id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT unique_user_product
+        UNIQUE (user_id, product_id)
+);
